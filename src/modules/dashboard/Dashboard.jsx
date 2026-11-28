@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Bell,
   CalendarDays,
@@ -18,6 +18,7 @@ import { apiRequest, clearSession } from '../api/api'
 import ChangePasswordModal from '../auth/ChangePasswordModal'
 import CreateTripModal from '../trips/CreateTripModal'
 import TripDocumentsModal from '../tripdocument/TripDocumentsModal'
+import TripExpensesModal from '../expense/TripExpensesModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 
@@ -32,13 +33,14 @@ export default function Dashboard({ onLogout }) {
   const [showModal, setShowModal] = useState(false)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [selectedDocumentTrip, setSelectedDocumentTrip] = useState(null)
+  const [selectedExpenseTrip, setSelectedExpenseTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
   const displayName = storedUser.fullName || storedUser.email?.split('@')[0] || 'Traveler'
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = async () => {
     try {
       const data = await apiRequest('/api/notifications')
       if (!Array.isArray(data)) {
@@ -51,21 +53,46 @@ export default function Dashboard({ onLogout }) {
     } finally {
       setNotificationLoading(false)
     }
-  }, [])
+  }
 
   useEffect(() => {
+    let active = true
+
     apiRequest('/api/trips')
       .then((tripData) => {
         if (!Array.isArray(tripData)) {
           throw new Error('The server returned an invalid trips response.')
         }
-        setTrips(tripData)
+        if (active) setTrips(tripData)
       })
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setLoading(false))
+      .catch((requestError) => {
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
 
-    loadNotifications()
-  }, [loadNotifications])
+    apiRequest('/api/notifications')
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error('The server returned an invalid notifications response.')
+        }
+        if (active) {
+          setNotifications(data)
+          setNotificationError('')
+        }
+      })
+      .catch((requestError) => {
+        if (active) setNotificationError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setNotificationLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const markNotificationAsRead = async (notificationId) => {
     if (markingNotificationId !== null) return
@@ -291,13 +318,22 @@ export default function Dashboard({ onLogout }) {
                         <span><CalendarDays size={15} /> {formatDate(trip.startDate)} – {formatDate(trip.endDate)}</span>
                         <span className="mini-avatar">YO</span>
                       </div>
-                      <button
-                        type="button"
-                        className="trip-documents-button"
-                        onClick={() => setSelectedDocumentTrip(trip)}
-                      >
-                        <FileText size={15} /> Documents
-                      </button>
+                      <div className="trip-module-actions">
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedDocumentTrip(trip)}
+                        >
+                          <FileText size={15} /> Documents
+                        </button>
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedExpenseTrip(trip)}
+                        >
+                          <ReceiptText size={15} /> Expenses
+                        </button>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -323,6 +359,12 @@ export default function Dashboard({ onLogout }) {
         <TripDocumentsModal
           trip={selectedDocumentTrip}
           onClose={() => setSelectedDocumentTrip(null)}
+        />
+      )}
+      {selectedExpenseTrip && (
+        <TripExpensesModal
+          trip={selectedExpenseTrip}
+          onClose={() => setSelectedExpenseTrip(null)}
         />
       )}
     </main>

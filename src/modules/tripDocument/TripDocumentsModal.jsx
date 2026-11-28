@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, FileText, Trash2, Upload, X } from 'lucide-react'
 import {
   deleteTripDocument,
@@ -28,24 +28,29 @@ export default function TripDocumentsModal({ trip, onClose }) {
   const [activeDocumentId, setActiveDocumentId] = useState(null)
   const [error, setError] = useState('')
 
-  const loadDocuments = useCallback(async () => {
-    try {
-      const data = await listTripDocuments(trip.id)
-      if (!Array.isArray(data)) {
-        throw new Error('The server returned an invalid documents response.')
-      }
-      setDocuments(data)
-      setError('')
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    let active = true
+    listTripDocuments(trip.id)
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error('The server returned an invalid documents response.')
+        }
+        if (active) {
+          setDocuments(data)
+          setError('')
+        }
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
     }
   }, [trip.id])
-
-  useEffect(() => {
-    loadDocuments()
-  }, [loadDocuments])
 
   const uploadFile = async (event) => {
     const file = event.target.files?.[0]
