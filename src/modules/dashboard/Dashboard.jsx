@@ -22,6 +22,7 @@ import TripDocumentsModal from '../tripdocument/TripDocumentsModal'
 import TripExpensesModal from '../expense/TripExpensesModal'
 import InviteMemberModal from '../invitation/InviteMemberModal'
 import TripSettlementsModal from '../settlement/TripSettlementsModal'
+import TripItineraryModal from '../itinerary/TripItineraryModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 
@@ -39,6 +40,7 @@ export default function Dashboard({ onLogout }) {
   const [selectedExpenseTrip, setSelectedExpenseTrip] = useState(null)
   const [selectedInviteTrip, setSelectedInviteTrip] = useState(null)
   const [selectedSettlementTrip, setSelectedSettlementTrip] = useState(null)
+  const [selectedItineraryTrip, setSelectedItineraryTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
@@ -352,6 +354,13 @@ export default function Dashboard({ onLogout }) {
                         >
                           <WalletCards size={15} /> Settlements
                         </button>
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedItineraryTrip(trip)}
+                        >
+                          <CalendarDays size={15} /> Itinerary
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -396,6 +405,12 @@ export default function Dashboard({ onLogout }) {
         <TripSettlementsModal
           trip={selectedSettlementTrip}
           onClose={() => setSelectedSettlementTrip(null)}
+        />
+      )}
+      {selectedItineraryTrip && (
+        <TripItineraryModal
+          trip={selectedItineraryTrip}
+          onClose={() => setSelectedItineraryTrip(null)}
         />
       )}
     </main>
