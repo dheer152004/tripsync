@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronDown,
   CircleHelp,
+  FileText,
   LayoutDashboard,
   Luggage,
   Map,
@@ -14,7 +15,9 @@ import {
   WalletCards,
 } from 'lucide-react'
 import { apiRequest, clearSession } from '../api/api'
+import ChangePasswordModal from '../auth/ChangePasswordModal'
 import CreateTripModal from '../trips/CreateTripModal'
+import TripDocumentsModal from '../tripdocument/TripDocumentsModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 
@@ -27,6 +30,8 @@ export default function Dashboard({ onLogout }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [selectedDocumentTrip, setSelectedDocumentTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
@@ -34,15 +39,13 @@ export default function Dashboard({ onLogout }) {
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   const loadNotifications = useCallback(async () => {
-    setNotificationLoading(true)
-    setNotificationError('')
-
     try {
       const data = await apiRequest('/api/notifications')
       if (!Array.isArray(data)) {
         throw new Error('The server returned an invalid notifications response.')
       }
       setNotifications(data)
+      setNotificationError('')
     } catch (requestError) {
       setNotificationError(requestError.message)
     } finally {
@@ -145,7 +148,9 @@ export default function Dashboard({ onLogout }) {
 
         <div className="sidebar-bottom">
           <button type="button"><CircleHelp size={19} /><span>Help center</span></button>
-          <button type="button"><Settings size={19} /><span>Settings</span></button>
+          <button type="button" onClick={() => setShowPasswordModal(true)}>
+            <Settings size={19} /><span>Settings</span>
+          </button>
           <div className="profile-row">
             <span className="profile-avatar">{initials}</span>
             <div><strong>{displayName}</strong><span>Traveler</span></div>
@@ -185,7 +190,11 @@ export default function Dashboard({ onLogout }) {
                     <button
                       type="button"
                       className="notification-refresh"
-                      onClick={loadNotifications}
+                      onClick={() => {
+                        setNotificationLoading(true)
+                        setNotificationError('')
+                        loadNotifications()
+                      }}
                       disabled={notificationLoading}
                     >
                       {notificationLoading ? 'Loading…' : 'Refresh'}
@@ -282,6 +291,13 @@ export default function Dashboard({ onLogout }) {
                         <span><CalendarDays size={15} /> {formatDate(trip.startDate)} – {formatDate(trip.endDate)}</span>
                         <span className="mini-avatar">YO</span>
                       </div>
+                      <button
+                        type="button"
+                        className="trip-documents-button"
+                        onClick={() => setSelectedDocumentTrip(trip)}
+                      >
+                        <FileText size={15} /> Documents
+                      </button>
                     </div>
                   </article>
                 ))}
@@ -298,6 +314,15 @@ export default function Dashboard({ onLogout }) {
             setTrips((current) => [trip, ...current])
             setShowModal(false)
           }}
+        />
+      )}
+      {showPasswordModal && (
+        <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />
+      )}
+      {selectedDocumentTrip && (
+        <TripDocumentsModal
+          trip={selectedDocumentTrip}
+          onClose={() => setSelectedDocumentTrip(null)}
         />
       )}
     </main>
