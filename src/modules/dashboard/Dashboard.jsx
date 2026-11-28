@@ -256,16 +256,17 @@ export default function Dashboard({ onLogout }) {
 
         <nav className="side-nav" aria-label="Main navigation">
           <p>Workspace</p>
-          {navItems.map(([Icon, label]) => (
-            <button
-              type="button"
-              key={label}
-              className={activeNav === label ? 'active' : ''}
-              onClick={() => setActiveNav(label)}
+          {navItems.map(([Icon, label, path]) => (
+            <a
+              href={path}
+              key={path}
+              className={activeRoute === path ? 'active' : ''}
+              aria-current={activeRoute === path ? 'page' : undefined}
+              onClick={(event) => navigate(event, path)}
             >
               <Icon size={19} />
               <span>{label}</span>
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -286,7 +287,7 @@ export default function Dashboard({ onLogout }) {
         <header className="dashboard-header">
           <div>
             <p className="eyebrow">My workspace</p>
-            <h1>{activeNav}</h1>
+            <h1>{activePage[1]}</h1>
           </div>
           <div className="header-actions">
             <div className="notification-menu">
@@ -358,24 +359,67 @@ export default function Dashboard({ onLogout }) {
                 </section>
               )}
             </div>
-            <button type="button" className="primary-button compact" onClick={() => setShowModal(true)}>
-              <Plus size={18} /> <span>New trip</span>
-            </button>
+            {(activeRoute === '/overview' || activeRoute === '/trips') && (
+              <button type="button" className="primary-button compact" onClick={() => setShowModal(true)}>
+                <Plus size={18} /> <span>New trip</span>
+              </button>
+            )}
           </div>
         </header>
 
         <div className="dashboard-content">
           <section className="welcome-row">
             <div>
-              <p className="eyebrow">Good to see you</p>
-              <h2>Where to next, {displayName.split(' ')[0]}?</h2>
+              <p className="eyebrow">{intro.eyebrow}</p>
+              <h2>{intro.title(displayName)}</h2>
+              <p className="route-description">{intro.description}</p>
             </div>
             <div className="date-chip"><CalendarDays size={17} /> <span>{new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date())}</span></div>
           </section>
 
           {error && <div className="dashboard-error">{error}</div>}
 
-          {loading ? (
+          {activeRoute === '/overview' ? (
+            <section className="overview-page">
+              <div className="overview-stats">
+                <article className="overview-stat-card">
+                  <p className="eyebrow">Your trips</p>
+                  <strong>{loading ? '…' : trips.length}</strong>
+                  <span>{trips.length === 1 ? 'trip in your workspace' : 'trips in your workspace'}</span>
+                </article>
+                <article className="overview-stat-card">
+                  <p className="eyebrow">Unread notifications</p>
+                  <strong>{notificationLoading ? '…' : unreadCount}</strong>
+                  <span>{unreadCount === 1 ? 'update to review' : 'updates to review'}</span>
+                </article>
+                <article className="overview-stat-card overview-stat-highlight">
+                  <p className="eyebrow">Ready to go?</p>
+                  <strong>Plan together</strong>
+                  <button type="button" onClick={() => setShowModal(true)}>
+                    <Plus size={15} /> Create a trip
+                  </button>
+                </article>
+              </div>
+              <div className="overview-links-section">
+                <div className="section-heading">
+                  <div><p className="eyebrow">Workspace</p><h3>Jump back in</h3></div>
+                </div>
+                <div className="overview-links">
+                  {navItems.slice(1).map(([Icon, label, path]) => (
+                    <a
+                      className="overview-link-card"
+                      href={path}
+                      key={path}
+                      onClick={(event) => navigate(event, path)}
+                    >
+                      <span className="overview-link-icon"><Icon size={19} /></span>
+                      <span><strong>{label}</strong><small>{routeCopy[path].description}</small></span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : loading ? (
             <div className="loading-grid"><span /><span /><span /></div>
           ) : trips.length === 0 ? (
             <section className="empty-trips">
@@ -390,11 +434,13 @@ export default function Dashboard({ onLogout }) {
               </div>
               <button type="button" className="primary-button" onClick={() => setShowModal(true)}><Plus size={18} /> Create trip</button>
             </section>
-          ) : (
+          ) : activeRoute === '/trips' ? (
             <section className="trip-section">
               <div className="section-heading">
-                <div><p className="eyebrow">Upcoming</p><h3>Your trips</h3></div>
-                <button type="button" className="text-button" onClick={() => setActiveNav('My trips')}>View all</button>
+                <div><p className="eyebrow">All adventures</p><h3>Your trips</h3></div>
+                <button type="button" className="text-button" onClick={() => setShowModal(true)}>
+                  <Plus size={15} /> New trip
+                </button>
               </div>
               <div className="trip-grid">
                 {trips.map((trip, index) => (
@@ -454,6 +500,43 @@ export default function Dashboard({ onLogout }) {
                     </div>
                   </article>
                 ))}
+              </div>
+            </section>
+          ) : (
+            <section className="trip-section">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">{activePage[1]} workspace</p>
+                  <h3>Choose a trip</h3>
+                </div>
+              </div>
+              <div className="trip-grid">
+                {trips.map((trip, index) => {
+                  const workspace = workspaceRoutes[activeRoute]
+                  const Icon = workspace.Icon
+                  return (
+                    <article className={`trip-card ${tripColors[index % tripColors.length]}`} key={trip.id}>
+                      <div className="trip-card-top">
+                        <span className="trip-status">{activePage[1]}</span>
+                      </div>
+                      <div className="trip-card-art"><Icon size={30} /></div>
+                      <div className="trip-card-copy">
+                        <h3>{trip.title}</h3>
+                        <p>{trip.destination}</p>
+                        <div className="trip-meta">
+                          <span><CalendarDays size={15} /> {formatDate(trip.startDate)} – {formatDate(trip.endDate)}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="primary-button workspace-open-button"
+                          onClick={() => workspace.onSelect(trip)}
+                        >
+                          <Icon size={16} /> {workspace.action}
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
               </div>
             </section>
           )}
