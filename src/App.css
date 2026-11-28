@@ -174,15 +174,17 @@
 .profile-row div { min-width: 0; display: flex; flex-direction: column; }
 .profile-row strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .profile-row div span { color: #9aa49e; font-size: 10px; }
-.account-menu { position: relative; }
-.account-menu summary { min-height: 42px; border: 1px solid #e4e8e3; border-radius: 22px; background: #fff; color: #66756e; display: flex; align-items: center; gap: 9px; padding: 3px 11px 3px 4px; cursor: pointer; list-style: none; }
+.account-menu { position: relative; margin-top: 12px; }
+.account-menu summary { min-height: 46px; border: 1px solid #e4e8e3; border-radius: 22px; background: #fff; color: #66756e; display: flex; align-items: center; gap: 9px; padding: 3px 11px 3px 4px; cursor: pointer; list-style: none; }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-avatar { width: 32px; height: 32px; border-radius: 50%; background: #dce8df; color: var(--green); display: grid; place-items: center; font-size: 10px; font-weight: 800; }
 .account-name { max-width: 130px; overflow: hidden; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.account-menu-dropdown { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 190px; border: 1px solid #e2e8e2; border-radius: 11px; background: #fff; padding: 7px; box-shadow: 0 14px 36px rgba(27,53,40,.16); }
+.account-menu-dropdown { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; width: 190px; border: 1px solid #e2e8e2; border-radius: 11px; background: #fff; padding: 7px; box-shadow: 0 14px 36px rgba(27,53,40,.16); }
 .account-menu-dropdown p { margin: 0; padding: 9px 10px; overflow: hidden; color: #849087; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.account-menu-dropdown button { width: 100%; min-height: 38px; border: 0; border-radius: 7px; background: transparent; color: #9d594e; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left; font-size: 12px; font-weight: 700; }
-.account-menu-dropdown button:hover { background: #fff1ef; }
+.account-menu-dropdown button { width: 100%; min-height: 38px; border: 0; border-radius: 7px; background: transparent; color: #66756e; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left; font-size: 12px; font-weight: 700; }
+.account-menu-dropdown button:hover { background: #f1f4f0; }
+.account-menu-dropdown .account-menu-signout { color: #9d594e; }
+.account-menu-dropdown .account-menu-signout:hover { background: #fff1ef; }
 
 .dashboard-main { min-width: 0; }
 .dashboard-header { height: 88px; padding: 0 42px; border-bottom: 1px solid #e7ebe6; background: rgba(255,255,255,.72); display: flex; align-items: center; justify-content: space-between; }
@@ -270,9 +272,19 @@
 .member-details strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .member-details > span { overflow: hidden; color: #849087; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .member-role { border-radius: 20px; background: #f1f4f0; color: #66756e; padding: 5px 8px; font-size: 9px; font-weight: 700; text-transform: capitalize; }
+.member-role-select { max-width: 105px; border: 1px solid #dee4df; border-radius: 20px; background: #fff; color: #66756e; padding: 6px 9px; font-size: 10px; }
+.member-remove-button { width: 30px; height: 30px; flex: 0 0 30px; border: 0; border-radius: 8px; background: transparent; color: #a34d43; display: grid; place-items: center; }
+.member-remove-button:hover:not(:disabled) { background: #fff1ef; }
+.member-remove-button:disabled, .member-role-select:disabled { cursor: wait; opacity: .5; }
 .trip-members-list time { color: #849087; font-size: 10px; white-space: nowrap; }
 .members-empty { min-height: 120px; color: #849087; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; }
 .members-empty p { margin: 0; }
+.trip-details-modal { width: min(580px, 100%); }
+.trip-details-content { color: #596860; }
+.trip-details-destination, .trip-details-dates { display: flex; align-items: center; gap: 8px; color: #55705f; font-size: 13px; }
+.trip-details-dates { margin: 14px 0; }
+.trip-details-description { margin: 0; color: #718078; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.trip-details-owner { margin: 18px 0 0; color: #849087; font-size: 11px; }
 .documents-modal { width: min(620px, 100%); }
 .documents-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .documents-toolbar > p { margin: 0; color: #87948d; font-size: 11px; line-height: 1.5; }
@@ -396,6 +408,10 @@
   .profile-row div { display: none; }
   .side-nav a, .sidebar-bottom > button { width:44px; justify-content:center; padding:0; }
   .profile-row { display:block;padding:12px 0 0; }
+  .sidebar-bottom { align-items:center; }
+  .account-menu { width:44px; }
+  .account-menu summary { width:44px; height:44px; justify-content:center; padding:0; }
+  .account-name, .account-menu summary > svg { display:none; }
   .trip-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 
@@ -410,7 +426,14 @@
   .auth-heading h2 { font-size:28px; }
   .dashboard-shell { display:block; }
   .sidebar { min-height:auto; height:70px; position:fixed; z-index:10; bottom:0; left:0; right:0; border-right:0; border-top:1px solid #e5eae5; padding:8px 12px; flex-direction:row; justify-content:center; }
-  .dashboard-brand, .sidebar-bottom { display:none; }
+  .dashboard-brand { display:none; }
+  .sidebar-bottom { display:contents; }
+  .sidebar-bottom > button { display:none; }
+  .account-menu { position:fixed; z-index:20; left:12px; bottom:82px; width:auto; margin:0; }
+  .account-menu summary { width:auto; min-width:44px; height:44px; justify-content:flex-start; padding:3px 11px 3px 4px; box-shadow:0 6px 18px rgba(27,53,40,.12); }
+  .account-name { display:block; max-width:110px; }
+  .account-menu summary > svg { display:block; }
+  .account-menu-dropdown { left:0; }
   .side-nav { width:100%; flex-direction:row; justify-content:space-around; }
   .side-nav a { height:52px; width:52px; justify-content:center; padding:0; }
   .dashboard-header { height:76px; padding:0 20px; }

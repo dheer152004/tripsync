@@ -311,13 +311,29 @@ export default function Dashboard({ onLogout }) {
 
         <div className="sidebar-bottom">
           <button type="button"><CircleHelp size={19} /><span>Help center</span></button>
-          <button type="button" onClick={() => setShowPasswordModal(true)}>
-            <Settings size={19} /><span>Settings</span>
-          </button>
-          <div className="profile-row">
-            <span className="profile-avatar">{initials}</span>
-            <div><strong>{displayName}</strong><span>Traveler</span></div>
-          </div>
+          <details className="account-menu">
+            <summary aria-label={`Account options for ${displayName}`}>
+              <span className="account-avatar">{initials}</span>
+              <span className="account-name">{displayName}</span>
+              <ChevronDown size={16} />
+            </summary>
+            <div className="account-menu-dropdown">
+              <p>{displayName}</p>
+              <button
+                type="button"
+                className="account-menu-settings"
+                onClick={(event) => {
+                  event.currentTarget.closest('details').open = false
+                  setShowPasswordModal(true)
+                }}
+              >
+                <Settings size={16} /> Change password
+              </button>
+              <button type="button" className="account-menu-signout" onClick={logout}>
+                <LogOut size={16} /> Sign out
+              </button>
+            </div>
+          </details>
         </div>
       </aside>
 
@@ -397,19 +413,6 @@ export default function Dashboard({ onLogout }) {
                 </section>
               )}
             </div>
-            <details className="account-menu">
-              <summary aria-label={`Account options for ${displayName}`}>
-                <span className="account-avatar">{initials}</span>
-                <span className="account-name">{displayName}</span>
-                <ChevronDown size={16} />
-              </summary>
-              <div className="account-menu-dropdown">
-                <p>{displayName}</p>
-                <button type="button" onClick={logout}>
-                  <LogOut size={16} /> Sign out
-                </button>
-              </div>
-            </details>
             {(activeRoute === '/overview' || activeRoute === '/trips') && (
               <button type="button" className="primary-button compact" onClick={() => setShowModal(true)}>
                 <Plus size={18} /> <span>New trip</span>
