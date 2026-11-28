@@ -284,6 +284,10 @@
 .expense-error { background: #fff1ef; color: #a34d43; }
 .expense-success { background: #edf6ef; color: #397251; }
 .expense-loading { margin: 0; padding: 14px; color: #849087; font-size: 12px; }
+.settlements-modal { width: min(720px, 100%); }
+.settlements-modal .field select { width: 100%; height: 50px; border: 1px solid #dee4df; border-radius: 10px; outline: none; background: #fff; color: var(--ink); padding: 0 14px; }
+.settlements-modal .field select:focus { border-color: #789987; box-shadow: 0 0 0 3px rgba(31,107,80,.08); }
+.settlement-hint { margin: 0; color: #849087; font-size: 11px; line-height: 1.5; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .invitation-note { margin: -5px 0 16px; color: #849087; font-size: 11px; line-height: 1.5; }
 .invitation-error, .invitation-success { margin: 0 0 14px; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }

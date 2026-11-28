@@ -21,6 +21,7 @@ import CreateTripModal from '../trips/CreateTripModal'
 import TripDocumentsModal from '../tripdocument/TripDocumentsModal'
 import TripExpensesModal from '../expense/TripExpensesModal'
 import InviteMemberModal from '../invitation/InviteMemberModal'
+import TripSettlementsModal from '../settlement/TripSettlementsModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 
@@ -37,6 +38,7 @@ export default function Dashboard({ onLogout }) {
   const [selectedDocumentTrip, setSelectedDocumentTrip] = useState(null)
   const [selectedExpenseTrip, setSelectedExpenseTrip] = useState(null)
   const [selectedInviteTrip, setSelectedInviteTrip] = useState(null)
+  const [selectedSettlementTrip, setSelectedSettlementTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
@@ -343,6 +345,13 @@ export default function Dashboard({ onLogout }) {
                         >
                           <UserPlus size={15} /> Invite
                         </button>
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedSettlementTrip(trip)}
+                        >
+                          <WalletCards size={15} /> Settlements
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -381,6 +390,12 @@ export default function Dashboard({ onLogout }) {
         <InviteMemberModal
           trip={selectedInviteTrip}
           onClose={() => setSelectedInviteTrip(null)}
+        />
+      )}
+      {selectedSettlementTrip && (
+        <TripSettlementsModal
+          trip={selectedSettlementTrip}
+          onClose={() => setSelectedSettlementTrip(null)}
         />
       )}
     </main>
