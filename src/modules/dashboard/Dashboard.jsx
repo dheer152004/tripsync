@@ -12,6 +12,7 @@ import {
   ReceiptText,
   Settings,
   Users,
+  UserPlus,
   WalletCards,
 } from 'lucide-react'
 import { apiRequest, clearSession } from '../api/api'
@@ -19,6 +20,7 @@ import ChangePasswordModal from '../auth/ChangePasswordModal'
 import CreateTripModal from '../trips/CreateTripModal'
 import TripDocumentsModal from '../tripdocument/TripDocumentsModal'
 import TripExpensesModal from '../expense/TripExpensesModal'
+import InviteMemberModal from '../invitation/InviteMemberModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 
@@ -34,6 +36,7 @@ export default function Dashboard({ onLogout }) {
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [selectedDocumentTrip, setSelectedDocumentTrip] = useState(null)
   const [selectedExpenseTrip, setSelectedExpenseTrip] = useState(null)
+  const [selectedInviteTrip, setSelectedInviteTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
@@ -333,6 +336,13 @@ export default function Dashboard({ onLogout }) {
                         >
                           <ReceiptText size={15} /> Expenses
                         </button>
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedInviteTrip(trip)}
+                        >
+                          <UserPlus size={15} /> Invite
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -365,6 +375,12 @@ export default function Dashboard({ onLogout }) {
         <TripExpensesModal
           trip={selectedExpenseTrip}
           onClose={() => setSelectedExpenseTrip(null)}
+        />
+      )}
+      {selectedInviteTrip && (
+        <InviteMemberModal
+          trip={selectedInviteTrip}
+          onClose={() => setSelectedInviteTrip(null)}
         />
       )}
     </main>

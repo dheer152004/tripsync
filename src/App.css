@@ -158,6 +158,7 @@
 .auth-message.success { background: #edf6ef; color: #397251; }
 .switch-auth { text-align: center; margin: 24px 0 0; color: #8a9690; font-size: 12px; }
 .switch-auth button { border: 0; background: transparent; color: var(--green); font-weight: 700; margin-left: 5px; }
+.invitation-auth-note { margin: 12px 0 0; border-radius: 8px; background: #edf4ef; color: #55705f; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
 
 .dashboard-shell { min-height: 100vh; display: grid; grid-template-columns: 236px 1fr; background: #f7f8f4; }
 .sidebar { min-height: 100vh; background: #fff; border-right: 1px solid #e7ebe6; padding: 28px 18px 18px; display: flex; flex-direction: column; }
@@ -228,7 +229,7 @@
 .trip-meta { border-top: 1px solid #edf0ed; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; }
 .trip-meta > span:first-child { display: flex; align-items: center; gap: 6px; color: #758279; font-size: 10px; }
 .mini-avatar { width: 28px; height: 28px; border-radius: 50%; background: #dde8df; color: var(--green); display: grid; place-items: center; font-size: 8px; font-weight: 800; }
-.trip-module-actions { display: flex; gap: 18px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #edf0ed; }
+.trip-module-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #edf0ed; }
 .trip-module-button { border: 0; background: transparent; color: #55705f; display: flex; align-items: center; gap: 7px; padding: 0; font-size: 11px; font-weight: 700; }
 .documents-modal { width: min(620px, 100%); }
 .documents-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
@@ -284,6 +285,16 @@
 .expense-success { background: #edf6ef; color: #397251; }
 .expense-loading { margin: 0; padding: 14px; color: #849087; font-size: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.invitation-note { margin: -5px 0 16px; color: #849087; font-size: 11px; line-height: 1.5; }
+.invitation-error, .invitation-success { margin: 0 0 14px; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+.invitation-error { background: #fff1ef; color: #a34d43; }
+.invitation-success { background: #edf6ef; color: #397251; }
+.invitation-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f7f8f4; }
+.invitation-card { width: min(460px, 100%); border: 1px solid #e3e8e2; border-radius: 16px; background: #fff; padding: 32px; box-shadow: 0 16px 42px rgba(27,53,40,.08); }
+.invitation-card h1 { margin: 4px 0 12px; font-family: 'Manrope', sans-serif; font-size: 30px; letter-spacing: -.035em; }
+.invitation-page-description { margin: 0 0 22px; color: #748078; font-size: 13px; line-height: 1.6; }
+.invitation-response-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.invitation-signout { margin-top: 20px; border: 0; background: transparent; color: #718078; display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 11px; font-weight: 600; }
 .loading-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
 .loading-grid span { height:220px; border-radius:14px; background:linear-gradient(90deg,#eef1ed,#f8f9f6,#eef1ed); background-size:200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position:-200% 0; } }

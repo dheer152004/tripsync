@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { apiRequest, setToken } from '../api/api'
 
-export default function AuthScreen({ onAuthenticated }) {
+export default function AuthScreen({ onAuthenticated, invitationNotice = '' }) {
   const [mode, setMode] = useState('login')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -121,6 +121,7 @@ export default function AuthScreen({ onAuthenticated }) {
             <p className="eyebrow">{mode === 'login' ? 'Welcome back' : 'Join TripSync'}</p>
             <h2>{mode === 'login' ? 'Sign in to your account' : 'Create your account'}</h2>
             <p>{mode === 'login' ? 'Your next adventure is waiting.' : 'Start planning unforgettable trips.'}</p>
+            {invitationNotice && <p className="invitation-auth-note">{invitationNotice}</p>}
           </div>
 
           <form onSubmit={submit} noValidate>
