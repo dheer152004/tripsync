@@ -23,8 +23,55 @@ import TripExpensesModal from '../expense/TripExpensesModal'
 import InviteMemberModal from '../invitation/InviteMemberModal'
 import TripSettlementsModal from '../settlement/TripSettlementsModal'
 import TripItineraryModal from '../itinerary/TripItineraryModal'
+import TripMembersModal from '../members/TripMembersModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
+const navItems = [
+  [LayoutDashboard, 'Overview', '/overview'],
+  [Luggage, 'My trips', '/trips'],
+  [Users, 'Members', '/members'],
+  [Map, 'Itinerary', '/itinerary'],
+  [ReceiptText, 'Expenses', '/expenses'],
+  [WalletCards, 'Settlements', '/settlements'],
+]
+
+const routeCopy = {
+  '/overview': {
+    eyebrow: 'Workspace overview',
+    title: (name) => `Good to see you, ${name.split(' ')[0]}.`,
+    description: 'A quick look at your trips and travel workspace.',
+  },
+  '/trips': {
+    eyebrow: 'Your workspace',
+    title: () => 'Your trips',
+    description: 'Create trips, open their tools, and keep every plan together.',
+  },
+  '/members': {
+    eyebrow: 'Travel crew',
+    title: () => 'Trip members',
+    description: 'See who is travelling and invite people to each trip.',
+  },
+  '/itinerary': {
+    eyebrow: 'Day-by-day plans',
+    title: () => 'Itineraries',
+    description: 'Build daily plans and coordinate activities for each trip.',
+  },
+  '/expenses': {
+    eyebrow: 'Shared costs',
+    title: () => 'Trip expenses',
+    description: 'Add shared expenses and review each traveller’s balances.',
+  },
+  '/settlements': {
+    eyebrow: 'Payments between travellers',
+    title: () => 'Settlements',
+    description: 'Record payments and keep trip balances up to date.',
+  },
+}
+
+function routeForPath(pathname) {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/overview'
+  return navItems.some(([, , path]) => path === normalizedPath) ? normalizedPath : '/overview'
+}
 
 export default function Dashboard({ onLogout }) {
   const [trips, setTrips] = useState([])
@@ -41,11 +88,22 @@ export default function Dashboard({ onLogout }) {
   const [selectedInviteTrip, setSelectedInviteTrip] = useState(null)
   const [selectedSettlementTrip, setSelectedSettlementTrip] = useState(null)
   const [selectedItineraryTrip, setSelectedItineraryTrip] = useState(null)
+  const [selectedMemberTrip, setSelectedMemberTrip] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
-  const [activeNav, setActiveNav] = useState('Overview')
+  const [activeRoute, setActiveRoute] = useState(() => routeForPath(window.location.pathname))
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
   const displayName = storedUser.fullName || storedUser.email?.split('@')[0] || 'Traveler'
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+
+  useEffect(() => {
+    if (window.location.pathname === '/') {
+      window.history.replaceState({}, '', '/overview')
+    }
+
+    const syncRoute = () => setActiveRoute(routeForPath(window.location.pathname))
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
+  }, [])
 
   const loadNotifications = async () => {
     try {
@@ -130,14 +188,21 @@ export default function Dashboard({ onLogout }) {
     onLogout()
   }
 
-  const navItems = [
-    [LayoutDashboard, 'Overview'],
-    [Luggage, 'My trips'],
-    [Users, 'Members'],
-    [Map, 'Itinerary'],
-    [ReceiptText, 'Expenses'],
-    [WalletCards, 'Settlements'],
-  ]
+  const navigate = (event, path) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path)
+    }
+    setActiveRoute(path)
+    setShowNotifications(false)
+    setSelectedDocumentTrip(null)
+    setSelectedExpenseTrip(null)
+    setSelectedInviteTrip(null)
+    setSelectedSettlementTrip(null)
+    setSelectedItineraryTrip(null)
+    setSelectedMemberTrip(null)
+  }
 
   const formatDate = (date) => {
     if (!date) return 'Dates to be planned'
@@ -156,6 +221,30 @@ export default function Dashboard({ onLogout }) {
   }
 
   const unreadCount = notifications.filter((notification) => !notification.read).length
+  const activePage = navItems.find(([, , path]) => path === activeRoute) || navItems[0]
+  const intro = routeCopy[activeRoute] || routeCopy['/overview']
+  const workspaceRoutes = {
+    '/members': {
+      Icon: Users,
+      action: 'View members',
+      onSelect: (trip) => setSelectedMemberTrip(trip),
+    },
+    '/itinerary': {
+      Icon: CalendarDays,
+      action: 'Open itinerary',
+      onSelect: (trip) => setSelectedItineraryTrip(trip),
+    },
+    '/expenses': {
+      Icon: ReceiptText,
+      action: 'Open expenses',
+      onSelect: (trip) => setSelectedExpenseTrip(trip),
+    },
+    '/settlements': {
+      Icon: WalletCards,
+      action: 'Open settlements',
+      onSelect: (trip) => setSelectedSettlementTrip(trip),
+    },
+  }
 
   return (
     <main className="dashboard-shell">
