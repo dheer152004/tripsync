@@ -299,14 +299,22 @@
 .itinerary-day-heading .eyebrow { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
 .itinerary-day-heading h3 { margin: 0; font-family: 'Manrope', sans-serif; font-size: 17px; }
 .itinerary-day-note { margin: 7px 0 0; color: #748078; font-size: 12px; line-height: 1.5; }
-.itinerary-day-heading .text-button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.itinerary-day-actions { display: flex; align-items: center; gap: 7px; }
+.itinerary-day-actions .text-button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.itinerary-action-button { width: 30px; height: 30px; border: 1px solid #e5e9e5; border-radius: 8px; background: #fff; color: #718078; display: grid; place-items: center; }
+.itinerary-action-button:hover:not(:disabled) { background: #edf4ef; color: var(--green); }
+.itinerary-action-button.delete:hover:not(:disabled) { background: #fff1ef; color: #a34d43; }
+.itinerary-action-button:disabled { cursor: wait; opacity: .5; }
+.itinerary-edit-form { display: grid; grid-template-columns: 1fr 1.5fr; column-gap: 14px; margin-top: 16px; border-top: 1px solid #edf0ed; padding-top: 14px; }
+.itinerary-edit-form .modal-actions { grid-column: 1 / -1; margin-top: 0; }
 .itinerary-activities { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
-.itinerary-activity { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; align-items: start; gap: 12px; border-top: 1px solid #edf0ed; padding-top: 12px; }
+.itinerary-activity { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto auto; align-items: start; gap: 12px; border-top: 1px solid #edf0ed; padding-top: 12px; }
 .itinerary-activity-time { display: flex; align-items: center; gap: 5px; color: #55705f; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .itinerary-activity-copy h4 { margin: 0; color: var(--ink); font-size: 13px; }
 .itinerary-activity-copy p { margin: 4px 0 0; color: #748078; font-size: 11px; line-height: 1.5; }
 .itinerary-activity-copy .itinerary-location { display: flex; align-items: center; gap: 4px; }
 .itinerary-cost { color: #55705f; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.itinerary-activity-actions { display: flex; gap: 5px; }
 .itinerary-activity-form { margin-top: 16px; border-top: 1px solid #edf0ed; padding-top: 16px; }
 .itinerary-activity-form .expense-section-heading { margin-bottom: 12px; }
 .itinerary-activity-fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
@@ -383,8 +391,13 @@
   .expense-form-grid { grid-template-columns: 1fr; }
   .itinerary-day-form { grid-template-columns: 1fr; }
   .itinerary-day-form .primary-button { justify-self: start; }
+  .itinerary-day-heading { flex-direction: column; }
+  .itinerary-day-actions { flex-wrap: wrap; }
+  .itinerary-edit-form { grid-template-columns: 1fr; }
+  .itinerary-edit-form .modal-actions { grid-column: auto; }
   .itinerary-activity { grid-template-columns: 1fr auto; }
   .itinerary-activity-time { grid-column: 1 / -1; }
+  .itinerary-activity-actions { grid-column: 1 / -1; justify-self: end; }
   .itinerary-activity-fields { grid-template-columns: 1fr; }
   .balance-table th, .balance-table td { padding: 9px 8px; }
 }
