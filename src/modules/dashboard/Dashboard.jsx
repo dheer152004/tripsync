@@ -5,8 +5,10 @@ import {
   ChevronDown,
   CircleHelp,
   FileText,
+  Info,
   LayoutDashboard,
   Luggage,
+  LogOut,
   Map,
   Plus,
   ReceiptText,
@@ -14,6 +16,7 @@ import {
   Users,
   UserPlus,
   WalletCards,
+  Trash2,
 } from 'lucide-react'
 import { apiRequest, clearSession } from '../api/api'
 import ChangePasswordModal from '../auth/ChangePasswordModal'
@@ -24,6 +27,8 @@ import InviteMemberModal from '../invitation/InviteMemberModal'
 import TripSettlementsModal from '../settlement/TripSettlementsModal'
 import TripItineraryModal from '../itinerary/TripItineraryModal'
 import TripMembersModal from '../members/TripMembersModal'
+import { deleteTrip as deleteTripRequest } from '../trips/tripApi'
+import TripDetailsModal from '../trips/TripDetailsModal'
 
 const tripColors = ['sage', 'peach', 'blue', 'lilac']
 const navItems = [
@@ -81,6 +86,8 @@ export default function Dashboard({ onLogout }) {
   const [markingNotificationId, setMarkingNotificationId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [tripActionNotice, setTripActionNotice] = useState('')
+  const [deletingTripId, setDeletingTripId] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [selectedDocumentTrip, setSelectedDocumentTrip] = useState(null)
@@ -89,6 +96,7 @@ export default function Dashboard({ onLogout }) {
   const [selectedSettlementTrip, setSelectedSettlementTrip] = useState(null)
   const [selectedItineraryTrip, setSelectedItineraryTrip] = useState(null)
   const [selectedMemberTrip, setSelectedMemberTrip] = useState(null)
+  const [selectedTripDetails, setSelectedTripDetails] = useState(null)
   const [showNotifications, setShowNotifications] = useState(false)
   const [activeRoute, setActiveRoute] = useState(() => routeForPath(window.location.pathname))
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
@@ -112,6 +120,7 @@ export default function Dashboard({ onLogout }) {
       setSelectedSettlementTrip(null)
       setSelectedItineraryTrip(null)
       setSelectedMemberTrip(null)
+      setSelectedTripDetails(null)
     }
     window.addEventListener('popstate', syncRoute)
     return () => window.removeEventListener('popstate', syncRoute)
@@ -200,6 +209,23 @@ export default function Dashboard({ onLogout }) {
     onLogout()
   }
 
+  const removeTrip = async (trip) => {
+    if (!window.confirm(`Permanently delete "${trip.title}"? This cannot be undone.`)) return
+
+    setDeletingTripId(trip.id)
+    setError('')
+    setTripActionNotice('')
+    try {
+      await deleteTripRequest(trip.id)
+      setTrips((current) => current.filter((currentTrip) => currentTrip.id !== trip.id))
+      setTripActionNotice(`"${trip.title}" was deleted.`)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setDeletingTripId(null)
+    }
+  }
+
   const navigate = (event, path) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -214,6 +240,7 @@ export default function Dashboard({ onLogout }) {
     setSelectedSettlementTrip(null)
     setSelectedItineraryTrip(null)
     setSelectedMemberTrip(null)
+    setSelectedTripDetails(null)
   }
 
   const formatDate = (date) => {
@@ -290,7 +317,6 @@ export default function Dashboard({ onLogout }) {
           <div className="profile-row">
             <span className="profile-avatar">{initials}</span>
             <div><strong>{displayName}</strong><span>Traveler</span></div>
-            <button type="button" className="profile-menu" onClick={logout} title="Sign out"><ChevronDown size={16} /></button>
           </div>
         </div>
       </aside>
@@ -371,6 +397,19 @@ export default function Dashboard({ onLogout }) {
                 </section>
               )}
             </div>
+            <details className="account-menu">
+              <summary aria-label={`Account options for ${displayName}`}>
+                <span className="account-avatar">{initials}</span>
+                <span className="account-name">{displayName}</span>
+                <ChevronDown size={16} />
+              </summary>
+              <div className="account-menu-dropdown">
+                <p>{displayName}</p>
+                <button type="button" onClick={logout}>
+                  <LogOut size={16} /> Sign out
+                </button>
+              </div>
+            </details>
             {(activeRoute === '/overview' || activeRoute === '/trips') && (
               <button type="button" className="primary-button compact" onClick={() => setShowModal(true)}>
                 <Plus size={18} /> <span>New trip</span>
@@ -390,6 +429,7 @@ export default function Dashboard({ onLogout }) {
           </section>
 
           {error && <div className="dashboard-error">{error}</div>}
+          {tripActionNotice && <p className="trip-action-success" role="status">{tripActionNotice}</p>}
 
           {activeRoute === '/overview' ? (
             <section className="overview-page">
@@ -459,7 +499,16 @@ export default function Dashboard({ onLogout }) {
                   <article className={`trip-card ${tripColors[index % tripColors.length]}`} key={trip.id}>
                     <div className="trip-card-top">
                       <span className="trip-status">Planned</span>
-                      <button type="button" aria-label="Trip options">•••</button>
+                      <button
+                        type="button"
+                        className="trip-delete-button"
+                        aria-label={`Delete ${trip.title}`}
+                        title={`Delete ${trip.title}`}
+                        onClick={() => removeTrip(trip)}
+                        disabled={deletingTripId === trip.id}
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                     <div className="trip-card-art">
                       <Map size={30} />
@@ -473,6 +522,13 @@ export default function Dashboard({ onLogout }) {
                         <span className="mini-avatar">YO</span>
                       </div>
                       <div className="trip-module-actions">
+                        <button
+                          type="button"
+                          className="trip-module-button"
+                          onClick={() => setSelectedTripDetails(trip)}
+                        >
+                          <Info size={15} /> Details & edit
+                        </button>
                         <button
                           type="button"
                           className="trip-module-button"
@@ -566,6 +622,18 @@ export default function Dashboard({ onLogout }) {
       )}
       {showPasswordModal && (
         <ChangePasswordModal onClose={() => setShowPasswordModal(false)} />
+      )}
+      {selectedTripDetails && (
+        <TripDetailsModal
+          trip={selectedTripDetails}
+          onClose={() => setSelectedTripDetails(null)}
+          onUpdated={(updatedTrip) => {
+            setTrips((current) => current.map((item) => (
+              item.id === updatedTrip.id ? updatedTrip : item
+            )))
+            setSelectedTripDetails(updatedTrip)
+          }}
+        />
       )}
       {selectedDocumentTrip && (
         <TripDocumentsModal
