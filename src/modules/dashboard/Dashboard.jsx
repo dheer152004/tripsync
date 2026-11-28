@@ -96,11 +96,23 @@ export default function Dashboard({ onLogout }) {
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
   useEffect(() => {
-    if (window.location.pathname === '/') {
-      window.history.replaceState({}, '', '/overview')
+    const currentRoute = routeForPath(window.location.pathname)
+    if (window.location.pathname !== currentRoute) {
+      window.history.replaceState({}, '', currentRoute)
     }
 
-    const syncRoute = () => setActiveRoute(routeForPath(window.location.pathname))
+    const syncRoute = () => {
+      const path = routeForPath(window.location.pathname)
+      if (window.location.pathname !== path) window.history.replaceState({}, '', path)
+      setActiveRoute(path)
+      setShowNotifications(false)
+      setSelectedDocumentTrip(null)
+      setSelectedExpenseTrip(null)
+      setSelectedInviteTrip(null)
+      setSelectedSettlementTrip(null)
+      setSelectedItineraryTrip(null)
+      setSelectedMemberTrip(null)
+    }
     window.addEventListener('popstate', syncRoute)
     return () => window.removeEventListener('popstate', syncRoute)
   }, [])
@@ -559,6 +571,13 @@ export default function Dashboard({ onLogout }) {
         <TripDocumentsModal
           trip={selectedDocumentTrip}
           onClose={() => setSelectedDocumentTrip(null)}
+        />
+      )}
+      {selectedMemberTrip && (
+        <TripMembersModal
+          trip={selectedMemberTrip}
+          onClose={() => setSelectedMemberTrip(null)}
+          onInvite={() => setSelectedInviteTrip(selectedMemberTrip)}
         />
       )}
       {selectedExpenseTrip && (
