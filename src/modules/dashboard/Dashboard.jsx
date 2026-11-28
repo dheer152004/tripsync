@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Bell,
   CalendarDays,
@@ -21,25 +21,72 @@ const tripColors = ['sage', 'peach', 'blue', 'lilac']
 export default function Dashboard({ onLogout }) {
   const [trips, setTrips] = useState([])
   const [notifications, setNotifications] = useState([])
+  const [notificationLoading, setNotificationLoading] = useState(true)
+  const [notificationError, setNotificationError] = useState('')
+  const [markingNotificationId, setMarkingNotificationId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
   const [activeNav, setActiveNav] = useState('Overview')
   const storedUser = JSON.parse(localStorage.getItem('tripsync_user') || '{}')
   const displayName = storedUser.fullName || storedUser.email?.split('@')[0] || 'Traveler'
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
-  useEffect(() => {
-    Promise.all([
-      apiRequest('/api/trips'),
-      apiRequest('/api/notifications').catch(() => []),
-    ]).then(([tripData, notificationData]) => {
-      setTrips(Array.isArray(tripData) ? tripData : [])
-      setNotifications(Array.isArray(notificationData) ? notificationData : [])
-    }).catch((requestError) => {
-      setError(requestError.message)
-    }).finally(() => setLoading(false))
+  const loadNotifications = useCallback(async () => {
+    setNotificationLoading(true)
+    setNotificationError('')
+
+    try {
+      const data = await apiRequest('/api/notifications')
+      if (!Array.isArray(data)) {
+        throw new Error('The server returned an invalid notifications response.')
+      }
+      setNotifications(data)
+    } catch (requestError) {
+      setNotificationError(requestError.message)
+    } finally {
+      setNotificationLoading(false)
+    }
   }, [])
+
+  useEffect(() => {
+    apiRequest('/api/trips')
+      .then((tripData) => {
+        if (!Array.isArray(tripData)) {
+          throw new Error('The server returned an invalid trips response.')
+        }
+        setTrips(tripData)
+      })
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false))
+
+    loadNotifications()
+  }, [loadNotifications])
+
+  const markNotificationAsRead = async (notificationId) => {
+    if (markingNotificationId !== null) return
+
+    setMarkingNotificationId(notificationId)
+    setNotificationError('')
+
+    try {
+      const updatedNotification = await apiRequest(
+        `/api/notifications/${notificationId}/read`,
+        { method: 'PATCH' },
+      )
+      if (updatedNotification?.id !== notificationId || updatedNotification.read !== true) {
+        throw new Error('The server did not confirm that the notification was read.')
+      }
+      setNotifications((current) => current.map((notification) => (
+        notification.id === notificationId ? updatedNotification : notification
+      )))
+    } catch (requestError) {
+      setNotificationError(requestError.message)
+    } finally {
+      setMarkingNotificationId(null)
+    }
+  }
 
   const logout = () => {
     clearSession()
@@ -59,6 +106,19 @@ export default function Dashboard({ onLogout }) {
     if (!date) return 'Dates to be planned'
     return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00`))
   }
+
+  const formatNotificationDate = (date) => {
+    const parsedDate = new Date(date)
+    if (Number.isNaN(parsedDate.getTime())) return ''
+    return new Intl.DateTimeFormat('en', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(parsedDate)
+  }
+
+  const unreadCount = notifications.filter((notification) => !notification.read).length
 
   return (
     <main className="dashboard-shell">
@@ -101,10 +161,71 @@ export default function Dashboard({ onLogout }) {
             <h1>{activeNav}</h1>
           </div>
           <div className="header-actions">
-            <button type="button" className="notification-button" aria-label={`${notifications.length} notifications`}>
-              <Bell size={20} />
-              {notifications.some((item) => !item.read) && <span />}
-            </button>
+            <div className="notification-menu">
+              <button
+                type="button"
+                className="notification-button"
+                aria-label={`Notifications, ${unreadCount} unread`}
+                aria-expanded={showNotifications}
+                aria-controls="notification-panel"
+                onClick={() => setShowNotifications((visible) => !visible)}
+              >
+                <Bell size={20} />
+                {unreadCount > 0 && (
+                  <span className="notification-count">{unreadCount > 9 ? '9+' : unreadCount}</span>
+                )}
+              </button>
+              {showNotifications && (
+                <section className="notification-panel" id="notification-panel" aria-label="Notifications">
+                  <div className="notification-panel-header">
+                    <div>
+                      <h2>Notifications</h2>
+                      <p>{unreadCount ? `${unreadCount} unread` : 'You’re all caught up'}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="notification-refresh"
+                      onClick={loadNotifications}
+                      disabled={notificationLoading}
+                    >
+                      {notificationLoading ? 'Loading…' : 'Refresh'}
+                    </button>
+                  </div>
+                  {notificationError && (
+                    <p className="notification-error" role="alert">{notificationError}</p>
+                  )}
+                  {notificationLoading ? (
+                    <p className="notification-empty" role="status">Loading notifications…</p>
+                  ) : notifications.length === 0 ? (
+                    <p className="notification-empty">No notifications yet.</p>
+                  ) : (
+                    <div className="notification-list">
+                      {notifications.map((notification) => {
+                        const dateLabel = formatNotificationDate(notification.createdAt)
+                        return (
+                          <button
+                            type="button"
+                            key={notification.id}
+                            className={`notification-item ${notification.read ? '' : 'unread'}`}
+                            onClick={() => {
+                              if (!notification.read) markNotificationAsRead(notification.id)
+                            }}
+                            disabled={notification.read || markingNotificationId !== null}
+                          >
+                            <span className="notification-item-heading">
+                              <strong>{notification.title}</strong>
+                              {!notification.read && <span className="notification-unread-dot" aria-label="Unread" />}
+                            </span>
+                            <span className="notification-message">{notification.message}</span>
+                            {dateLabel && <time dateTime={notification.createdAt}>{dateLabel}</time>}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
             <button type="button" className="primary-button compact" onClick={() => setShowModal(true)}>
               <Plus size={18} /> <span>New trip</span>
             </button>
